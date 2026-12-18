@@ -16,6 +16,8 @@ li{margin:4px 0;font-size:14px}
 <div class="card" id="status">Step 0: open this page inside the <b>MetaMask app browser</b>, then tap Connect.</div>
 <button id="connect">1. Connect MetaMask</button>
 <button id="deploy" disabled>2. Deploy the Badge Contract</button>
+<button id="resume" disabled>Already deployed? Load my contract (0xde06…1bbD)</button>
+<p class="small">Use this if you deployed already and lost the page. It reconnects to YOUR contract — it does NOT deploy a new one.</p>
 <div class="card" id="contractBox" style="display:none">Contract address:<br><b id="contractAddr"></b><br><span class="small">Send this address to Muse for verification.</span></div>
 <h2>3. Mint the 19 founder badges</h2>
 <p class="small">One MetaMask confirmation per badge, in founder-number order. The 8 held badges are NOT in this list. If one fails, stop and tell Muse the number.</p>
@@ -46,7 +48,7 @@ $('connect').onclick = async () => {
     }
     const bal = await provider.getBalance(addr);
     say('Connected: '+addr+'<br>Balance: '+ethers.formatEther(bal)+' ETH on Arbitrum One. Ready to deploy.','ok');
-    $('deploy').disabled = false;
+    $('deploy').disabled = false; $('resume').disabled = false;
   } catch(e){ say('Connect failed: '+(e.shortMessage||e.message),'bad'); }
 };
 $('deploy').onclick = async () => {
@@ -83,5 +85,16 @@ $('mintAll').onclick = async () => {
   }
   const total = await contract.totalMinted();
   say('Mint run finished. Total minted on contract: '+total+' (must be 19). Send the contract address to Muse for full verification.','ok');
+};
+
+$('resume').onclick = async () => {
+  try {
+    contract = new ethers.Contract('0xde066170a8dC43d87b2bEc296496De3844351bbD', DATA.abi, signer);
+    const total = await contract.totalMinted();
+    $('contractAddr').textContent = '0xde066170a8dC43d87b2bEc296496De3844351bbD';
+    $('contractBox').style.display = 'block';
+    say('Reconnected to your deployed contract. Minted so far: '+total+' of 19. You can mint the rest below — already-minted badges are skipped automatically.','ok');
+    $('mintAll').disabled = false;
+  } catch(e){ say('Reconnect failed: '+(e.shortMessage||e.message),'bad'); }
 };
 </script></body></html>
