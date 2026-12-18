@@ -79,9 +79,9 @@ $('mintAll').onclick = async () => {
       const tx = await contract.mintFounderNumbered(m.to, m.num, m.tier, m.name);
       await tx.wait();
       const owner = await contract.ownerOf(m.num);
-      if (owner.toLowerCase() !== m.to.toLowerCase()) { li.innerHTML += ' — <span class="bad">OWNER CHECK FAILED. STOP.</span>'; return; }
+      if (owner.toLowerCase() !== m.to.toLowerCase()) { li.innerHTML += ' — <span class="bad">OWNER CHECK FAILED. STOP.</span>'; $('mintAll').disabled = false; return; }
       li.innerHTML += ' — <span class="ok">minted ✓</span>';
-    } catch(e){ li.innerHTML += ' — <span class="bad">FAILED: '+(e.shortMessage||e.message)+' — stop and tell Muse.</span>'; return; }
+    } catch(e){ li.innerHTML += ' — <span class="bad">FAILED: '+(e.shortMessage||e.message)+' — stop and tell Muse.</span>'; $('mintAll').disabled = false; return; }
   }
   const total = await contract.totalMinted();
   say('Mint run finished. Total minted on contract: '+total+' (must be 19). Send the contract address to Muse for full verification.','ok');
